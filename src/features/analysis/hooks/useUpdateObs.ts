@@ -3,7 +3,7 @@ import type { BoardMarker, EngineArrow } from "@/types/Engine";
 import type { Game, Pairing, RoundData } from "@/types/Game";
 import type { TreeNode } from "@/features/analysis/types/tree";
 import type { BoardDragData } from "@/types/Obs";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 
 type UpdateObsInput = {
   rounds: RoundData[];
@@ -46,12 +46,12 @@ export function useUpdateObs({
       (count, round) => count + round.games.length,
       0,
     );
-    obsClient.publishGameCount(gameCount + 1);
+    broadcastClient.publishGameCount(gameCount + 1);
   }, [rounds]);
 
   useLayoutEffect(() => {
     if (!currentNode) return;
-    obsClient.publishBoard({
+    broadcastClient.publishBoard({
       fen: currentNode.fen,
       lastMove,
       liveFen: liveMainNode?.fen ?? currentNode.fen,
@@ -67,12 +67,12 @@ export function useUpdateObs({
 
   /** Mirrors a board drag preview to OBS. */
   const updateObsDrag = useCallback((drag: BoardDragData) => {
-    obsClient.publishBoardDrag(drag);
+    broadcastClient.publishBoardDrag(drag);
   }, []);
 
   /** Switches the broadcast camera to a selected small board. */
   const updateObsCamera = useCallback((board: number) => {
-    obsClient.switchCamera(board);
+    broadcastClient.switchCamera(board);
   }, []);
 
   return { updateObsDrag, updateObsCamera };

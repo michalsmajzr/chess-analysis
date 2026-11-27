@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChessboardView } from "@/components/broadcast/chessboard/ChessboardView";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 import type { BoardDragData, ObsBoardData } from "@/types/Obs";
 
 export default function ObsChessboardPage() {
@@ -11,7 +11,7 @@ export default function ObsChessboardPage() {
   const [drag, setDrag] = useState<BoardDragData | undefined>();
 
   useEffect(
-    () => obsClient.subscribeBoard(
+    () => broadcastClient.subscribeBoard(
       next => flushSync(() => setData(next)),
       next => flushSync(() => setDrag(previous => ({
         ...previous,

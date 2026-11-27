@@ -5,6 +5,14 @@ This project is used to analyze chess games from the livechesscloud app.
 
 Demo version is available on my domain [chess-analysis.michalsmajzr.cz](https://chess-analysis.michalsmajzr.cz/)
 
+## Spuštění
+
+Na serveru z kořene projektu: `docker compose up -d` (aplikace i Stockfish).
+Lokálně ze složky `docker/local`: `docker compose up -d` (pouze Stockfish),
+potom z kořene projektu ručně `npm run dev`.
+
+Příprava konfigurace a zastavení jsou v [dokumentaci](docs/README.md#spuštění-aplikace).
+
 ## Project structure
 
 ```

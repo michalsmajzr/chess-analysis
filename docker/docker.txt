@@ -1,0 +1,16 @@
+Podrobný návod: docs/README.md.
+
+Server (z kořene projektu):
+docker compose up -d
+docker compose logs -f
+docker compose down
+
+Lokálně (z kořene projektu):
+cd docker/local
+docker compose up -d
+cd ../..
+npm run dev
+
+Zastavení lokálního Stockfishe:
+cd docker/local
+docker compose down

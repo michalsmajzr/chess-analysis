@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { SmallBoardView } from "@/components/broadcast/smallboard/SmallBoardView";
 import type { ObsGameData } from "@/types/Obs";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 
 function MultiBoard({
   gameNumber,
@@ -18,7 +18,7 @@ function MultiBoard({
   const [data, setData] = useState<ObsGameData | null>(null);
 
   useEffect(
-    () => obsClient.subscribeGame(gameNumber, next => {
+    () => broadcastClient.subscribeGame(gameNumber, next => {
       flushSync(() => setData(next));
       onAvailability(gameNumber, next !== null);
     }),
@@ -42,7 +42,7 @@ export function MultiBoardsView({ showEvalBar }: { showEvalBar: boolean }) {
   const [availableGames, setAvailableGames] = useState<Set<number>>(new Set());
   const [isFourK, setIsFourK] = useState(false);
 
-  useEffect(() => obsClient.subscribeGameCount(count => {
+  useEffect(() => broadcastClient.subscribeGameCount(count => {
     setGameCount(count);
     // The final published board is the private import/analysis board. It is
     // useful on /board/[id] but must never appear on the public multiboard wall.

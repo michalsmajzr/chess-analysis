@@ -8,7 +8,7 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import { Tournament } from "@/types/Game";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 import { useEffect, useState } from "react";
 
 export function TopMenu({
@@ -43,7 +43,12 @@ export function TopMenu({
   const [publisherStatus, setPublisherStatus] = useState<{ active: boolean; message?: string }>({ active: false });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => obsClient.subscribePublisherStatus(setPublisherStatus), []);
+  useEffect(() => broadcastClient.subscribePublisherStatus(status => {
+    setPublisherStatus(status);
+    if (status.active) {
+      setPublisherOpen(false);
+    }
+  }), []);
 
   // Handle changes in the selected round from the live-rounds menu.
   function handleRoundChange(
@@ -181,7 +186,10 @@ export function TopMenu({
             margin="dense"
             label="Vysílací token"
             value={publisherToken}
-            onChange={event => setPublisherToken(event.target.value.toUpperCase())}
+            onChange={event => {
+              setPublisherToken(event.target.value.toUpperCase());
+              setPublisherStatus(status => ({ active: status.active }));
+            }}
             placeholder="CHESS-PUB-XXXX-XXXX-XXXX-XXXX"
             slotProps={{ htmlInput: { autoCapitalize: "characters", spellCheck: false } }}
             type="password"
@@ -195,8 +203,7 @@ export function TopMenu({
           <Button
             variant="contained"
             onClick={() => {
-              obsClient.activatePublisher(publisherToken);
-              setPublisherOpen(false);
+              broadcastClient.activatePublisher(publisherToken);
             }}
           >
             Ověřit a vysílat

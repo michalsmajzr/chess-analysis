@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { SmallBoardView } from "@/components/broadcast/smallboard/SmallBoardView";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 import type { ObsGameData } from "@/types/Obs";
 
 export function HostGame({ gameNumber }: { gameNumber: number }) {
   const [data, setData] = useState<ObsGameData | null>(null);
 
   useEffect(
-    () => obsClient.subscribeGame(gameNumber, next => {
+    () => broadcastClient.subscribeGame(gameNumber, next => {
       flushSync(() => setData(next));
     }),
     [gameNumber],

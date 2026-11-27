@@ -1,0 +1,12 @@
+name: chess-analysis-local
+
+services:
+  stockfish:
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    cpus: 2
+    mem_limit: 512m

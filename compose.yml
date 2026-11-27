@@ -1,0 +1,37 @@
+name: chess-analysis
+
+services:
+  app:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      STOCKFISH_SMALL_HOST: stockfish
+      STOCKFISH_SMALL_PORT: 5000
+      STOCKFISH_SMALL_THREADS: "${STOCKFISH_SMALL_THREADS:-2}"
+      STOCKFISH_SMALL_HASH: "${STOCKFISH_SMALL_HASH:-128}"
+      OBS_WEBSOCKET_ENABLED: "${OBS_WEBSOCKET_ENABLED:-false}"
+      OBS_CAMERA_MODE: "${OBS_CAMERA_MODE:-local}"
+      OBS_BRIDGE_TOKEN: "${OBS_BRIDGE_TOKEN:-}"
+      OBS_BRIDGE_ID: "${OBS_BRIDGE_ID:-main-broadcast}"
+      BROADCAST_PUBLISHER_TOKEN_HASH: "${BROADCAST_PUBLISHER_TOKEN_HASH:-}"
+      OBS_WEBSOCKET_URL: "${OBS_WEBSOCKET_URL:-ws://host.docker.internal:4455}"
+      OBS_WEBSOCKET_PASSWORD: "${OBS_WEBSOCKET_PASSWORD:-}"
+      OBS_CAMERA_SCENE: "${OBS_CAMERA_SCENE:-Cameras}"
+      OBS_CAMERA_MAP: "${OBS_CAMERA_MAP:-}"
+    depends_on:
+      stockfish:
+        condition: service_started
+
+  stockfish:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    cpus: 2
+    mem_limit: 512m

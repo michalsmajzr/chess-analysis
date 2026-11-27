@@ -2,6 +2,7 @@ import type { Game } from "@/types/Game";
 
 export function isFinishedGame(game?: Game) {
   const result = String(game?.result ?? "");
+  
   return result === "DRAW" || result === "WHITEWIN" || result === "BLACKWIN";
 }
 
@@ -32,6 +33,7 @@ export function getLiveClock(game: Game, now = Date.now()) {
   // A result is authoritative: keep the final server clock frozen.
   if (!isFinishedGame(game)) {
     const lag = Math.max(0, Math.floor((now - lastServerTime) / 1000));
+
     if (game.clock?.run === true) {
       white = Math.max(0, white - lag);
     } else if (game.clock?.run === false) {
@@ -46,9 +48,11 @@ export function formatClockTime(seconds: number | null) {
   if (seconds === null || !Number.isFinite(seconds)) {
     return "--:--:--";
   }
+
   const wholeSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(wholeSeconds / 3600);
   const minutes = Math.floor((wholeSeconds % 3600) / 60);
   const rest = wholeSeconds % 60;
+
   return [hours, minutes, rest].map(value => String(value).padStart(2, "0")).join(":");
 }

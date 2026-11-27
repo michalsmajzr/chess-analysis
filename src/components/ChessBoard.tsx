@@ -71,12 +71,14 @@ export default function ChessBoard({
   const animationKeyRef = useRef(animationKey);
   const annotationsResetKeyRef = useRef(annotationsResetKey);
 
+  // Keep refs up-to-date with the latest animation and annotation reset keys.
   useEffect(() => {
     onMoveRef.current = onMove;
     onAnnotationsChangeRef.current = onAnnotationsChange;
     onDragChangeRef.current = onDragChange;
   }, [onMove, onAnnotationsChange, onDragChange]);
 
+  // Reset the board after the document becomes visible again to avoid stale animations.
   useEffect(() => {
     const resetAfterBackground = () => {
       if (document.visibilityState !== "visible") {
@@ -89,14 +91,17 @@ export default function ChessBoard({
       displayedFenRef.current = null;
       setBoardGeneration(value => value + 1);
     };
+
     document.addEventListener("visibilitychange", resetAfterBackground);
     return () => document.removeEventListener("visibilitychange", resetAfterBackground);
   }, [animatePosition]);
 
+  // Recreate the board when the generation changes, e.g., after visibility change.
   useLayoutEffect(() => {
     if (!boardRef.current) {
       return;
     }
+
     const board = createBoard(
       boardRef.current,
       fen,
@@ -113,16 +118,17 @@ export default function ChessBoard({
       board.destroy();
       boardInstance.current = null;
     };
-  // The board is intentionally recreated only after a generation change.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardGeneration]);
 
+  // Update the board position when the FEN or last move changes, with animation if applicable.
   useLayoutEffect(() => {
     if (!boardInstance.current) {
       return;
     }
+
     const sameAnimationContext = animationKeyRef.current === animationKey;
     const previousFen = displayedFenRef.current;
+
     boardInstance.current.setFen(
       fen,
       animatePosition &&
@@ -136,6 +142,7 @@ export default function ChessBoard({
     animationKeyRef.current = animationKey;
   }, [fen, lastMove, animatePosition, animationKey, boardGeneration]);
 
+  // Keep refs up-to-date with the latest animation and annotation reset keys.
   useLayoutEffect(() => {
     if (!boardInstance.current) {
       return;
@@ -146,32 +153,40 @@ export default function ChessBoard({
     );
   }, [lastMove, boardGeneration]);
 
+  // Update the board with the latest engine arrows.
   useLayoutEffect(() => {
     if (!boardInstance.current) {
       return;
     }
+
     boardInstance.current.setEngineArrows(engineArrows);
   }, [engineArrows, boardGeneration]);
 
+  // Clear annotations when the reset key changes.
   useLayoutEffect(() => {
     if (!boardInstance.current) {
       return;
     }
+
     if (annotationsResetKeyRef.current === annotationsResetKey) {
       return;
     }
+
     boardInstance.current.clearAnnotations();
     annotationsResetKeyRef.current = annotationsResetKey;
   }, [annotationsResetKey, boardGeneration]);
 
+  // Update the board with the latest broadcast annotations and drag preview.
   useLayoutEffect(() => {
     if (!boardInstance.current || broadcastArrows === undefined) {
       return;
     }
+
     boardInstance.current.setBroadcastAnnotations(
       broadcastArrows,
       broadcastMarkers ?? [],
     );
+
     if (dragPreview) {
       boardInstance.current.setDragPreview(dragPreview);
     }

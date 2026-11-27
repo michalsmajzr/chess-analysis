@@ -6,7 +6,7 @@ import { EvalBarPlayer } from "./EvalBarPlayer";
 import { GameResult } from "./GameResult";
 import { HorizontalEvalBar } from "./HorizontalEvalBar";
 import { useSmoothEval } from "@/stockfish/useSmoothEval";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 import { hasFinalResult } from "@/utils/getScore";
 import type { ObsGameData } from "@/types/Obs";
 
@@ -15,7 +15,7 @@ export function EvalBarGameRow({ gameNumber }: { gameNumber: number }) {
   const smoothEval = useSmoothEval(data?.evalScore ?? 0, 0.06);
 
   useEffect(
-    () => obsClient.subscribeGame(gameNumber, next => {
+    () => broadcastClient.subscribeGame(gameNumber, next => {
       flushSync(() => setData(next));
     }),
     [gameNumber],

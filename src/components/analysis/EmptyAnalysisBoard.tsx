@@ -5,7 +5,7 @@ import ChessBoard from "@/components/ChessBoard";
 import { EvalBar } from "@/components/EvalBar";
 import { useRemoteStockfish } from "@/stockfish/useRemoteStockfish";
 import { useLayoutEffect } from "react";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 import { HeaderSmallChessboard } from "@/components/HeaderSmallChessboard";
 import { getScore } from "@/utils/getScore";
 import type { Game, Pairing } from "@/types/Game";
@@ -37,7 +37,7 @@ export function EmptyAnalysisBoard({
   const { evalScore, rawEvalScore } = useRemoteStockfish(EMPTY_ANALYSIS_GAME.id, fen);
 
   useLayoutEffect(() => {
-    obsClient.publishGame(obsGame, {
+    broadcastClient.publishGame(obsGame, {
       fen,
       lastMove,
       evalScore: rawEvalScore,

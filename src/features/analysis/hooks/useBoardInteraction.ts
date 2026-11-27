@@ -9,14 +9,20 @@ const EMPTY_ANNOTATIONS: BoardAnnotations = { arrows: [], markers: [] };
 /** Keeps board annotations and move animation state tied to the current node. */
 export function useBoardInteraction(
   currentNode: TreeNode | null,
-  positionRevision: number,
   makeMove: (from: string, to: string, promotion?: string) => void,
 ) {
   const [moveAnimationId, setMoveAnimationId] = useState(0);
-  const [annotations, setAnnotations] = useState<{
-    positionId?: string;
-    positionRevision?: number;
-  } & BoardAnnotations>(EMPTY_ANNOTATIONS);
+  const positionKey = `${currentNode?.id ?? ""}:${currentNode?.fen ?? ""}`;
+  const [annotationState, setAnnotationState] = useState({
+    positionKey,
+    annotations: EMPTY_ANNOTATIONS,
+  });
+
+  // Polling and engine updates do not change the displayed position. Clear
+  // only on navigation, including when returning to a previously visited node.
+  if (annotationState.positionKey !== positionKey) {
+    setAnnotationState({ positionKey, annotations: EMPTY_ANNOTATIONS });
+  }
 
   /** Records a played move and advances the board animation sequence. */
   const onMove = useCallback((from: string, to: string, promotion?: string) => {
@@ -26,19 +32,14 @@ export function useBoardInteraction(
 
   /** Saves arrows and markers only for the currently displayed position. */
   const onAnnotationsChange = useCallback((next: BoardAnnotations) => {
-    setAnnotations({
-      positionId: currentNode?.id,
-      positionRevision,
-      ...next,
-    });
-  }, [currentNode?.id, positionRevision]);
+    setAnnotationState({ positionKey, annotations: next });
+  }, [positionKey]);
 
   const currentAnnotations = useMemo(
-    () => annotations.positionId === currentNode?.id &&
-      annotations.positionRevision === positionRevision
-      ? annotations
+    () => annotationState.positionKey === positionKey
+      ? annotationState.annotations
       : EMPTY_ANNOTATIONS,
-    [annotations, currentNode?.id, positionRevision],
+    [annotationState, positionKey],
   );
 
   return { moveAnimationId, currentAnnotations, onMove, onAnnotationsChange };

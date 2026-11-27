@@ -30,6 +30,7 @@ export type ObsBoardData = ObsGameData & {
 /** Messages received by the browser-side OBS client. */
 export type ObsServerMessage =
   | { type: "publisher-authenticated" }
+  | { type: "publisher-auth-failed"; message: string }
   | { type: "publisher-revoked"; reason?: string }
   | { type: "board"; data: ObsBoardData }
   | { type: "board-drag"; data: BoardDragData }

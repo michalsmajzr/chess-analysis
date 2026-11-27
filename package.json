@@ -9,9 +9,13 @@
     "start": "node server/start.ts",
     "obs-bridge": "electron bridge/main.mjs",
     "publisher-token": "node scripts/generatePublisherToken.mjs",
-    "stockfish:build": "docker build -t chess-stockfish -f docker/Dockerfile .",
-    "stockfish:small:start": "docker run --rm --name chess-stockfish-small --cpus 2 --memory 512m -p 127.0.0.1:5000:5000 chess-stockfish",
+    "stockfish:build": "docker compose -f docker/local/compose.yml build",
+    "stockfish:small:start": "docker compose -f docker/local/compose.yml up -d",
     "stockfish:start": "npm run stockfish:small:start",
+    "stockfish:stop": "docker compose -f docker/local/compose.yml down",
+    "server:up": "docker compose up -d",
+    "server:down": "docker compose down",
+    "server:logs": "docker compose logs -f",
     "lint": "eslint"
   },
   "dependencies": {

@@ -1,8 +1,10 @@
 node_modules
 .next
-docker
-Dockerfile
-docs
+docker/.env
+.env
+.env.local
+.env.*.local
+tsconfig.tsbuildinfo
 bridge
 scripts
 server

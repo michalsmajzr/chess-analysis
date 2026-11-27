@@ -18,7 +18,6 @@ export default function Home() {
   const {
     gameRoot,
     currentNode,
-    revision: positionRevision,
     roundData,
     selectRoundGame,
     selectEmptyAnalysis,
@@ -80,7 +79,6 @@ export default function Home() {
 
   const { moveAnimationId, currentAnnotations, onMove, onAnnotationsChange } = useBoardInteraction(
     currentNode,
-    positionRevision,
     makeMove,
   );
   const engineArrows = useEngineArrows(

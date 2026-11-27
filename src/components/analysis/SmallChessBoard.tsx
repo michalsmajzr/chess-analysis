@@ -8,7 +8,7 @@ import { getScore } from "@/utils/getScore";
 import { Pairing } from "@/types/Game";
 import { EvalBar } from "@/components/EvalBar";
 import { useRemoteStockfish } from "@/stockfish/useRemoteStockfish";
-import { obsClient } from "@/websocket/obsClient";
+import { broadcastClient } from "@/websocket/broadcastClient";
 
 export function SmallChessBoard({
   game,
@@ -27,7 +27,7 @@ export function SmallChessBoard({
 
   // Compute the evaluation score for the current position using the remote Stockfish engine.
   useLayoutEffect(() => {
-    obsClient.publishGame(obsGame, {
+    broadcastClient.publishGame(obsGame, {
       fen,
       lastMove,
       evalScore: rawEvalScore,
